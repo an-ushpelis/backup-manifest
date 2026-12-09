@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd -- "$SCRIPT_DIR/.." && pwd)"
+
+# shellcheck source=../lib/common.sh
+. "$ROOT_DIR/lib/common.sh"
+# shellcheck source=../lib/scan.sh
+. "$ROOT_DIR/lib/scan.sh"
+# shellcheck source=../lib/verify.sh
+. "$ROOT_DIR/lib/verify.sh"
+
+usage() {
+  cat <<'USAGE'
+Usage: manifest <command> [options]
+
+Commands:
+  create    Write a SHA-256 manifest for a directory tree
+  verify    Check a directory tree against a manifest
+
+Run 'manifest <command> --help' for command options.
+USAGE
+}
+
+main() {
+  local command="${1:-}"
+  case "$command" in
+    create)
+      shift
+      cmd_create "$@"
+      ;;
+    verify)
+      shift
+      cmd_verify "$@"
+      ;;
+    -h|--help|help)
+      usage
+      ;;
+    '')
+      usage >&2
+      exit 64
+      ;;
+    *)
+      printf 'manifest: unknown command: %s\n' "$command" >&2
+      usage >&2
+      exit 64
+      ;;
+  esac
+}
+
+main "$@"
